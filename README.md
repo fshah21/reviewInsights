@@ -2,7 +2,7 @@
 
 Upload restaurant reviews, and AI tags each one by theme and sentiment, so an owner can see what customers praise and complain about.
 
-![Summary of complaints and praise by theme](docs/images/summary.png)
+![Suggested fixes with supporting quotes, above a chart of complaints and praise by theme](docs/images/overview.png)
 
 ## Accuracy
 

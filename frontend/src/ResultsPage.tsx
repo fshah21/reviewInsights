@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { type ReviewPage, SENTIMENTS, type Tag, THEMES, type ThemeCount, type Upload, getReviews, getSummary, getUpload } from "./api";
+import { type Action, type ReviewPage, SENTIMENTS, type Tag, THEMES, type ThemeCount, type Upload, getActions, getReviews, getSummary, getUpload } from "./api";
 
 const PAGE_SIZE = 25; // the backend must use the same number
 const SYMBOL = { positive: "+", negative: "−", neutral: "○" };
@@ -15,6 +15,7 @@ export default function ResultsPage() {
   const [page, setPage] = useState(1);
   const [error, setError] = useState("");
   const [summary, setSummary] = useState<ThemeCount[]>([]);
+  const [actions, setActions] = useState<Action[]>([]);
 
   // Load now, then every 2 seconds until the backend says it has finished.
   useEffect(() => {
@@ -27,10 +28,12 @@ export default function ResultsPage() {
         const status = await getUpload(id);
         const reviews = await getReviews(id, { theme, sentiment, page });
         const { themes } = await getSummary(id);
+        const suggested = await getActions(id);
         if (cancelled) return;
         setUpload(status);
         setData(reviews);
         setSummary(themes);
+        setActions(suggested.actions);
         setError("");
         if (status.status === "processing") timer = window.setTimeout(load, 2000);
       } catch (err) {
@@ -66,6 +69,7 @@ export default function ResultsPage() {
 
       {data && (
         <>
+          {actions.length > 0 && <Actions actions={actions} />}
           {summary.length > 0 && <Summary themes={summary} />}
           <div className="filters">
             <label>
@@ -165,5 +169,24 @@ function Bar({ count, max, kind }: { count: number; max: number; kind: "negative
       <div className={`bar ${kind}`} style={{ width: `${(count / max) * 80}%` }} />
       <span>{count}</span>
     </div>
+  );
+}
+
+function Actions({ actions }: { actions: Action[] }) {
+  return (
+    <section className="card actions">
+      <h2>Fix these first</h2>
+      <p className="muted">Suggested by AI from your reviews. Check the quotes before acting on them.</p>
+      <ol>
+        {actions.map((a) => (
+          <li key={a.theme}>
+            <strong>{capitalise(a.theme)}</strong>{" "}
+            <span className="muted">{a.complaints} {a.complaints === 1 ? "complaint" : "complaints"}</span>
+            <p>{a.action}</p>
+            <p className="muted">{a.quotes.map((q) => `“${q}”`).join(" · ")}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }

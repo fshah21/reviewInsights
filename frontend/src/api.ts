@@ -28,6 +28,12 @@ export type ReviewPage = { total: number; items: Review[] };
 
 export type ThemeCount = { theme: Tag["theme"]; negative: number; positive: number };
 
+export type Action = { theme: Tag["theme"]; action: string; complaints: number; quotes: string[] };
+
+export function getActions(id: string) {
+  return request<{ actions: Action[] }>(`/api/uploads/${encodeURIComponent(id)}/actions`);
+}
+
 export function getSummary(id: string) {
   return request<{ themes: ThemeCount[] }>(`/api/uploads/${encodeURIComponent(id)}/summary`);
 }
