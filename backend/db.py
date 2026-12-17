@@ -87,3 +87,9 @@ def find_upload(file_hash: str):
             (file_hash,),
         ).fetchone()
     return str(row[0]) if row else None
+
+def uploads_today() -> int:
+    with connect() as conn:
+        return conn.execute(
+            "select count(*) from uploads where created_at > now() - interval '1 day'"
+        ).fetchone()[0]

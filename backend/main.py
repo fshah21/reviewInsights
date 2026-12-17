@@ -3,13 +3,22 @@ import pandas as pd
 from fastapi import FastAPI, HTTPException, UploadFile, BackgroundTasks
 from tag_review import tag_review
 from actions import suggest_actions
-from db import finish_upload, load_upload, save_tags, save_upload, find_upload
 import hashlib
 from io import BytesIO
+import os
+from fastapi.middleware.cors import CORSMiddleware
+from db import find_upload, finish_upload, load_upload, save_tags, save_upload, uploads_today
 
 app = FastAPI()
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[os.getenv("FRONTEND_URL", "http://localhost:5173")],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 required_columns = ["review_id", "review", "rating", "date"]
-MAX_REVIEWS = 300
+MAX_REVIEWS = 50
 TAG_VERSION = f"luna-v2-{MAX_REVIEWS}" 
 
 uploads: dict[str, dict] = {}
@@ -21,6 +30,9 @@ def create_upload(file: UploadFile, background_tasks: BackgroundTasks) -> dict:
     existing_id = find_upload(file_hash)
     if existing_id:
         return {"upload_id": existing_id}
+
+    if uploads_today() >= 5:
+        raise HTTPException(status_code=429, detail="The demo has reached its daily limit. Try again tomorrow.")
 
     try:
         df = pd.read_csv(BytesIO(content))
