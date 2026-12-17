@@ -1,5 +1,5 @@
 // The contract between this frontend and your FastAPI backend.
-
+const API_URL = import.meta.env.VITE_API_URL ?? "";
 export const THEMES = ["food", "service", "ambience", "price", "hygiene", "location", "other"] as const;
 export const SENTIMENTS = ["negative", "positive", "neutral"] as const;
 
@@ -39,7 +39,7 @@ export function getSummary(id: string) {
 }
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
-  const res = await fetch(path, options).catch(() => {
+  const res = await fetch(API_URL + path, options).catch(() => {
     throw new Error("Can't reach the server. Is it running?");
   });
   const body = await res.json().catch(() => null);
