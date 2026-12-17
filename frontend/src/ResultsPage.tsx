@@ -119,6 +119,13 @@ export default function ResultsPage() {
           )}
         </>
       )}
+
+      <br/>
+      <p className="muted">
+        The example uses reviews from{" "}
+        <a href="https://zenodo.org/records/6583422">A TripAdvisor Dataset for Dyadic Context Analysis</a>{" "}
+        (<a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>), tagged by AI.
+      </p>
     </main>
   );
 }

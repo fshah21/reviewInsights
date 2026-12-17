@@ -9,7 +9,7 @@ from io import BytesIO
 
 app = FastAPI()
 required_columns = ["review_id", "review", "rating", "date"]
-MAX_REVIEWS = 5
+MAX_REVIEWS = 300
 TAG_VERSION = f"luna-v2-{MAX_REVIEWS}" 
 
 uploads: dict[str, dict] = {}
@@ -152,5 +152,13 @@ def get_actions(upload_id: str) -> dict:
     upload = load_upload(upload_id)
     if upload is None:
         raise HTTPException(404, "Upload not found")
+    
+    actions = upload["actions"]
+    if not actions and upload["status"] == "done":
+        try:
+            actions = suggest_actions(upload["reviews"])
+            finish_upload(upload_id, "done", actions)
+        except Exception as e:
+            print("Error suggesting actions", e)
 
     return {"actions": upload.get("actions", [])}
