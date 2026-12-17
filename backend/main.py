@@ -6,20 +6,7 @@ from tag_review import tag_review
 
 app = FastAPI()
 required_columns = ["review_id", "review", "rating", "date"]
-MAX_REVIEWS = 10
-
-CHECK_IDS = [
-    "review_123341340",
-    "review_390995038",
-    "review_485694885",
-    "review_128072734",
-    "review_123435379",
-    "review_154601993",
-    "review_541940498",
-    "review_192438919",
-    "review_450577535",
-    "review_563527272",
-]
+MAX_REVIEWS = 50
 
 uploads: dict[str, dict] = {}
 
@@ -27,7 +14,7 @@ uploads: dict[str, dict] = {}
 def create_upload(file: UploadFile, background_tasks: BackgroundTasks) -> dict:
     try:
         df = pd.read_csv(file.file)
-    except:
+    except Exception:
         raise HTTPException(status_code=400, detail="Invalid CSV file")
 
     missing = [c for c in required_columns if c not in df.columns]
@@ -36,7 +23,6 @@ def create_upload(file: UploadFile, background_tasks: BackgroundTasks) -> dict:
 
     df["rating"] = pd.to_numeric(df["rating"], errors="coerce")
     df = df.dropna(subset=required_columns)
-    df = df[df["review_id"].isin(CHECK_IDS)] 
     df = df.head(MAX_REVIEWS)
     if df.empty:
         raise HTTPException(status_code=400, detail="No usable reviews in the file")
@@ -66,7 +52,7 @@ def get_upload(upload_id):
     upload = uploads.get(upload_id)
 
     if upload is None:
-        raise HTTPException(400, "Upload could not be found")
+        raise HTTPException(404, "Upload could not be found")
 
     return {
         "status": upload["status"],
@@ -76,10 +62,10 @@ def get_upload(upload_id):
     }
 
 @app.get("/api/uploads/{upload_id}/reviews")
-def get_reviews(upload_id: str, theme: str = "", sentiment: str = ""):
+def get_reviews(upload_id: str, theme: str = "", sentiment: str = "", page: int = 1):
     upload = uploads.get(upload_id) 
     if upload is None:
-        raise HTTPException(400, "Upload not found")
+        raise HTTPException(404, "Upload not found")
 
     reviews = upload["reviews"]
 
@@ -93,10 +79,12 @@ def get_reviews(upload_id: str, theme: str = "", sentiment: str = ""):
                     matched.append(review)
                     break
         reviews = matched
+    
+    start = (page - 1) * 25
 
     return {
         "total": len(reviews),
-        "items": reviews
+        "items": reviews[start: start + 25]
     }
 
 def tag_upload(upload_id):
