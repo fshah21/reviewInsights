@@ -1,0 +1,24 @@
+
+review_128072734 Brilliant, our hotel sent us there, it was all go in there we had to wait for a 
+  AI missed: []
+  AI extra:  [('ambience', 'positive'), ('service', 'positive')]
+
+review_541940498 Highly recommended as a must visit by a local colleague, I sought out this hard 
+  AI missed: [('hygiene', 'positive')]
+  AI extra:  [('ambience', 'positive')]
+
+review_192438919 Avoid this place like a plague. Firstly their menu is much overhyped and overpri
+  AI missed: []
+  AI extra:  [('location', 'negative')]
+
+review_450577535 The food at Karim's is beyond describable, it needs to be tasted to be believed,
+  AI missed: []
+  AI extra:  [('service', 'negative')]
+
+review_563527272 Tried mutton rogan josh , chicken & tandoori roti ( was content with one only ) 
+  AI missed: []
+  AI extra:  [('location', 'negative')]
+
+Correct: 27  Extra: 6  Missed: 1
+Precision: 82%
+Recall:    96%
