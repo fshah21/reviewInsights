@@ -2,7 +2,7 @@ from uuid import uuid4
 import pandas as pd
 from fastapi import FastAPI, HTTPException, UploadFile, BackgroundTasks
 from tag_review import tag_review
-
+from actions import suggest_actions
 
 app = FastAPI()
 required_columns = ["review_id", "review", "rating", "date"]
@@ -98,7 +98,14 @@ def tag_upload(upload_id):
             tags = tag_review(x["text"])
             x["tags"] = [y.model_dump() for y in tags.tags]
             upload["done"] = upload["done"] + 1
+
+        try:
+            upload["actions"] = suggest_actions(upload["reviews"])
+        except Exception as e:
+            print("Error suggesting actions", e)
+        
         upload["status"] = "done"
+
     except Exception as e:
         print("Error in tagging reviews", e)
         raise HTTPException(400, "Error creating tags")
@@ -126,3 +133,10 @@ def get_summary(upload_id: str):
     themes = sorted(count.values(), key=lambda t: t["negative"], reverse=True)
     return { "themes": themes} 
 
+@app.get("/api/uploads/{upload_id}/actions")
+def get_actions(upload_id: str) -> dict:
+    upload = uploads.get(upload_id)
+    if upload is None:
+        raise HTTPException(404, "Upload not found")
+
+    return {"actions": upload.get("actions", [])}
