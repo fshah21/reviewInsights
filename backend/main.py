@@ -3,20 +3,24 @@ import pandas as pd
 from fastapi import FastAPI, HTTPException, UploadFile, BackgroundTasks
 from tag_review import tag_review
 from actions import suggest_actions
-from db import finish_upload, save_tags, save_upload
+from db import finish_upload, load_upload, save_tags, save_upload, find_upload
 import hashlib
 from io import BytesIO
 
 app = FastAPI()
 required_columns = ["review_id", "review", "rating", "date"]
 MAX_REVIEWS = 5
+TAG_VERSION = f"luna-v2-{MAX_REVIEWS}" 
 
 uploads: dict[str, dict] = {}
 
 @app.post("/api/uploads", status_code=201)
 def create_upload(file: UploadFile, background_tasks: BackgroundTasks) -> dict:
     content = file.file.read()
-    file_hash = hashlib.sha256(content).hexdigest()
+    file_hash = hashlib.sha256(content + TAG_VERSION.encode()).hexdigest()
+    existing_id = find_upload(file_hash)
+    if existing_id:
+        return {"upload_id": existing_id}
 
     try:
         df = pd.read_csv(BytesIO(content))
@@ -57,7 +61,7 @@ def create_upload(file: UploadFile, background_tasks: BackgroundTasks) -> dict:
 
 @app.get("/api/uploads/{upload_id}")
 def get_upload(upload_id):
-    upload = uploads.get(upload_id)
+    upload = load_upload(upload_id)  
 
     if upload is None:
         raise HTTPException(404, "Upload could not be found")
@@ -71,7 +75,7 @@ def get_upload(upload_id):
 
 @app.get("/api/uploads/{upload_id}/reviews")
 def get_reviews(upload_id: str, theme: str = "", sentiment: str = "", page: int = 1):
-    upload = uploads.get(upload_id) 
+    upload = load_upload(upload_id)
     if upload is None:
         raise HTTPException(404, "Upload not found")
 
@@ -96,7 +100,7 @@ def get_reviews(upload_id: str, theme: str = "", sentiment: str = "", page: int 
     }
 
 def tag_upload(upload_id):
-    upload = uploads.get(upload_id)
+    upload = load_upload(upload_id)
     if upload is None:
         raise HTTPException(400, "Upload not found")
 
@@ -124,7 +128,7 @@ def tag_upload(upload_id):
  
 @app.get("/api/uploads/{upload_id}/summary")
 def get_summary(upload_id: str):
-    upload = uploads.get(upload_id)
+    upload = load_upload(upload_id)
     if upload is None:
         raise HTTPException(400, "Upload not found")
 
@@ -145,7 +149,7 @@ def get_summary(upload_id: str):
 
 @app.get("/api/uploads/{upload_id}/actions")
 def get_actions(upload_id: str) -> dict:
-    upload = uploads.get(upload_id)
+    upload = load_upload(upload_id)
     if upload is None:
         raise HTTPException(404, "Upload not found")
 

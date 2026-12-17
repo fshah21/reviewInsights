@@ -3,6 +3,8 @@ import os
 import psycopg
 from dotenv import load_dotenv
 from psycopg.types.json import Jsonb
+from uuid import UUID
+from psycopg.rows import dict_row
 
 load_dotenv()
 
@@ -41,3 +43,47 @@ def finish_upload(upload_id: str, status: str, actions: list[dict], error: str =
             "update uploads set status = %s, actions = %s, error = %s where id = %s",
             (status, Jsonb(actions), error, upload_id),
         )
+
+def load_upload(upload_id: str):
+    try:
+        UUID(upload_id)
+    except ValueError:
+        return None
+
+    with connect() as conn:
+        conn.row_factory = dict_row
+        upload = conn.execute(
+            "select status, total, done, error, actions from uploads where id = %s",
+            (upload_id,),
+        ).fetchone()
+        if upload is None:
+            return None
+
+        upload["reviews"] = conn.execute(
+            """select r.review_id, r.rating, r.date, r.review as text,
+                      coalesce(
+                          json_agg(json_build_object(
+                              'theme', t.theme, 'sentiment', t.sentiment, 'evidence', t.evidence
+                          ) order by t.id) filter (where t.id is not null),
+                          '[]'
+                      ) as tags
+               from reviews r
+               left join tags t on t.review_row_id = r.id
+               where r.upload_id = %s
+               group by r.id
+               order by r.id""",
+            (upload_id,),
+        ).fetchall()
+    return upload
+
+def find_upload(file_hash: str):
+    with connect() as conn:
+        row = conn.execute(
+            """select id from uploads
+               where file_hash = %s
+                 and (status = 'done'
+                      or (status = 'processing' and created_at > now() - interval '10 minutes'))
+               order by created_at desc limit 1""",
+            (file_hash,),
+        ).fetchone()
+    return str(row[0]) if row else None
