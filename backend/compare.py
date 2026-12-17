@@ -5,7 +5,7 @@ from tag_review import tag_review
 THEMES = ["food", "service", "ambience", "price", "hygiene", "location", "other"]
 LETTERS = {"p": "positive", "n": "negative"}
 
-labels = pd.read_csv("labels.csv", dtype=str, keep_default_na=False, encoding="utf-8-sig").head(10)
+labels = pd.read_csv("labels.csv", dtype=str, keep_default_na=False, encoding="utf-8-sig").iloc[10:30]
 text_column = "review"
 
 correct = extra = missed = 0

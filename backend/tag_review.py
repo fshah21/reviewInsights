@@ -15,7 +15,14 @@ class Tag(BaseModel):
 class ReviewTags(BaseModel):
     tags: list[Tag]
 
-PROMPT = """Tag this restaurant review.
+PROMPT_V1 = """Tag this restaurant review.
+Create one tag per theme and sentiment the customer actually mentions.
+If more than one same combination of theme + sentiment appears, group them in one and 
+join the evidence phrases together.
+There should never be more than one theme + sentiment combination in the answer. 
+Evidence must be an actual phrase from the review."""
+
+PROMPT_V2= """Tag this restaurant review.
 
 Themes:
 - food: taste, quality, portions or variety of dishes
@@ -36,6 +43,8 @@ Rules:
 - Do not tag general recommendations such as "must visit".
 - evidence is one continuous phrase of at most 12 words, copied exactly.
 - If the text is spam or not a review, return no tags."""
+
+PROMPT = PROMPT_V2
 
 def tag_review(review_text: str) -> ReviewTags:
     resp = client.chat.completions.parse(
