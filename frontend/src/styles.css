@@ -49,3 +49,11 @@ td:nth-child(4) { width: 36%; }
 .tag.positive { color: var(--good); background: var(--good-bg); border-color: transparent; }
 .pager { display: flex; justify-content: center; align-items: center; gap: 16px; margin-top: 20px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.summary h2 { font-size: 18px; margin: 0; }
+.summary table { min-width: 0; table-layout: fixed; }
+.summary th, .summary td { width: auto; padding: 8px 12px 8px 0; }
+.summary th:first-child { width: 96px; }
+.bar-cell { display: flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; }
+.bar { height: 16px; border-radius: 0 4px 4px 0; }
+.bar.negative { background: var(--bad); }
+.bar.positive { background: var(--good); }

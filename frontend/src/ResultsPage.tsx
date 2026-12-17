@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { type ReviewPage, SENTIMENTS, type Tag, THEMES, type Upload, getReviews, getUpload } from "./api";
+import { type ReviewPage, SENTIMENTS, type Tag, THEMES, type ThemeCount, type Upload, getReviews, getSummary, getUpload } from "./api";
 
 const PAGE_SIZE = 25; // the backend must use the same number
 const SYMBOL = { positive: "+", negative: "−", neutral: "○" };
@@ -14,6 +14,7 @@ export default function ResultsPage() {
   const [sentiment, setSentiment] = useState("");
   const [page, setPage] = useState(1);
   const [error, setError] = useState("");
+  const [summary, setSummary] = useState<ThemeCount[]>([]);
 
   // Load now, then every 2 seconds until the backend says it has finished.
   useEffect(() => {
@@ -25,9 +26,11 @@ export default function ResultsPage() {
         // Status first: if it says "done", the reviews fetched next are complete.
         const status = await getUpload(id);
         const reviews = await getReviews(id, { theme, sentiment, page });
+        const { themes } = await getSummary(id);
         if (cancelled) return;
         setUpload(status);
         setData(reviews);
+        setSummary(themes);
         setError("");
         if (status.status === "processing") timer = window.setTimeout(load, 2000);
       } catch (err) {
@@ -63,6 +66,7 @@ export default function ResultsPage() {
 
       {data && (
         <>
+          {summary.length > 0 && <Summary themes={summary} />}
           <div className="filters">
             <label>
               Theme
@@ -128,5 +132,38 @@ function Tags({ tags }: { tags: Tag[] }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+function Summary({ themes }: { themes: ThemeCount[] }) {
+  const max = Math.max(...themes.flatMap((t) => [t.negative, t.positive]), 1);
+  return (
+    <section className="card summary">
+      <h2>What customers talk about</h2>
+      <p className="muted">Number of reviews, with the most complaints first</p>
+      <table>
+        <thead>
+          <tr><th>Theme</th><th>Complaints</th><th>Praise</th></tr>
+        </thead>
+        <tbody>
+          {themes.map((t) => (
+            <tr key={t.theme}>
+              <td>{capitalise(t.theme)}</td>
+              <td><Bar count={t.negative} max={max} kind="negative" /></td>
+              <td><Bar count={t.positive} max={max} kind="positive" /></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  );
+}
+
+function Bar({ count, max, kind }: { count: number; max: number; kind: "negative" | "positive" }) {
+  return (
+    <div className="bar-cell">
+      <div className={`bar ${kind}`} style={{ width: `${(count / max) * 80}%` }} />
+      <span>{count}</span>
+    </div>
   );
 }

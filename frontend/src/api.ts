@@ -26,6 +26,12 @@ export type Upload = {
 
 export type ReviewPage = { total: number; items: Review[] };
 
+export type ThemeCount = { theme: Tag["theme"]; negative: number; positive: number };
+
+export function getSummary(id: string) {
+  return request<{ themes: ThemeCount[] }>(`/api/uploads/${encodeURIComponent(id)}/summary`);
+}
+
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
   const res = await fetch(path, options).catch(() => {
     throw new Error("Can't reach the server. Is it running?");
