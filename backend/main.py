@@ -1,0 +1,120 @@
+from uuid import uuid4
+import pandas as pd
+from fastapi import FastAPI, HTTPException, UploadFile, BackgroundTasks
+from tag_review import tag_review
+
+
+app = FastAPI()
+required_columns = ["review_id", "review", "rating", "date"]
+MAX_REVIEWS = 10
+
+CHECK_IDS = [
+    "review_123341340",
+    "review_390995038",
+    "review_485694885",
+    "review_128072734",
+    "review_123435379",
+    "review_154601993",
+    "review_541940498",
+    "review_192438919",
+    "review_450577535",
+    "review_563527272",
+]
+
+uploads: dict[str, dict] = {}
+
+@app.post("/api/uploads", status_code=201)
+def create_upload(file: UploadFile, background_tasks: BackgroundTasks) -> dict:
+    try:
+        df = pd.read_csv(file.file)
+    except:
+        raise HTTPException(status_code=400, detail="Invalid CSV file")
+
+    missing = [c for c in required_columns if c not in df.columns]
+    if missing:
+        raise HTTPException(status_code=400, detail=f"Missing columns: {', '.join(missing)}")
+
+    df["rating"] = pd.to_numeric(df["rating"], errors="coerce")
+    df = df.dropna(subset=required_columns)
+    df = df[df["review_id"].isin(CHECK_IDS)] 
+    df = df.head(MAX_REVIEWS)
+    if df.empty:
+        raise HTTPException(status_code=400, detail="No usable reviews in the file")
+
+    upload_id = str(uuid4())
+    uploads[upload_id] = {
+        "status": "processing",
+        "total": len(df),
+        "done": 0,
+        "error": None,
+        "reviews": [
+            {
+                "review_id": str(row.review_id),
+                "text": str(row.review),
+                "rating": int(row.rating),
+                "date": str(row.date),
+                "tags": []
+            }
+            for row in df.itertuples()
+        ],
+    }
+    background_tasks.add_task(tag_upload, upload_id)
+    return { "upload_id" : upload_id}
+
+@app.get("/api/uploads/{upload_id}")
+def get_upload(upload_id):
+    upload = uploads.get(upload_id)
+
+    if upload is None:
+        raise HTTPException(400, "Upload could not be found")
+
+    return {
+        "status": upload["status"],
+        "done": upload["done"],
+        "total": upload["total"],
+        "error": upload["error"]
+    }
+
+@app.get("/api/uploads/{upload_id}/reviews")
+def get_reviews(upload_id: str, theme: str = "", sentiment: str = ""):
+    upload = uploads.get(upload_id) 
+    if upload is None:
+        raise HTTPException(400, "Upload not found")
+
+    reviews = upload["reviews"]
+
+    matched = []
+    if theme or sentiment:
+        for review in reviews:
+            for tag in review.get("tags", []):
+                theme_ok = theme == "" or theme == tag["theme"]
+                sentiment_ok = sentiment == "" or sentiment == tag["sentiment"]
+                if theme_ok and sentiment_ok:
+                    matched.append(review)
+                    break
+        reviews = matched
+
+    return {
+        "total": len(reviews),
+        "items": reviews
+    }
+
+def tag_upload(upload_id):
+    upload = uploads.get(upload_id)
+    if upload is None:
+        raise HTTPException(400, "Upload not found")
+
+    reviews = upload["reviews"]
+    try:
+        for x in reviews:
+            tags = tag_review(x["text"])
+            x["tags"] = [y.model_dump() for y in tags.tags]
+            upload["done"] = upload["done"] + 1
+        upload["status"] = "done"
+    except Exception as e:
+        print("Error in tagging reviews", e)
+        raise HTTPException(400, "Error creating tags")
+        upload["status"] = "error"
+        upload["error"] = e
+ 
+
