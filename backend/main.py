@@ -3,17 +3,23 @@ import pandas as pd
 from fastapi import FastAPI, HTTPException, UploadFile, BackgroundTasks
 from tag_review import tag_review
 from actions import suggest_actions
+from db import finish_upload, save_tags, save_upload
+import hashlib
+from io import BytesIO
 
 app = FastAPI()
 required_columns = ["review_id", "review", "rating", "date"]
-MAX_REVIEWS = 50
+MAX_REVIEWS = 5
 
 uploads: dict[str, dict] = {}
 
 @app.post("/api/uploads", status_code=201)
 def create_upload(file: UploadFile, background_tasks: BackgroundTasks) -> dict:
+    content = file.file.read()
+    file_hash = hashlib.sha256(content).hexdigest()
+
     try:
-        df = pd.read_csv(file.file)
+        df = pd.read_csv(BytesIO(content))
     except Exception:
         raise HTTPException(status_code=400, detail="Invalid CSV file")
 
@@ -44,6 +50,8 @@ def create_upload(file: UploadFile, background_tasks: BackgroundTasks) -> dict:
             for row in df.itertuples()
         ],
     }
+
+    save_upload(upload_id, uploads[upload_id]["reviews"], file_hash)
     background_tasks.add_task(tag_upload, upload_id)
     return { "upload_id" : upload_id}
 
@@ -98,6 +106,7 @@ def tag_upload(upload_id):
             tags = tag_review(x["text"])
             x["tags"] = [y.model_dump() for y in tags.tags]
             upload["done"] = upload["done"] + 1
+            save_tags(upload_id, x["review_id"], x["tags"])
 
         try:
             upload["actions"] = suggest_actions(upload["reviews"])
@@ -105,12 +114,13 @@ def tag_upload(upload_id):
             print("Error suggesting actions", e)
         
         upload["status"] = "done"
+        finish_upload(upload_id, "done", upload.get("actions", []))
 
     except Exception as e:
         print("Error in tagging reviews", e)
-        raise HTTPException(400, "Error creating tags")
         upload["status"] = "error"
         upload["error"] = e
+        finish_upload(upload_id, "failed", [], "Error tagging reviews")
  
 @app.get("/api/uploads/{upload_id}/summary")
 def get_summary(upload_id: str):
