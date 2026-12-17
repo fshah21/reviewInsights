@@ -1,0 +1,48 @@
+
+review_392752568 This place has lost his charm. They used to serve really good food but the quali
+  AI missed: []
+  AI extra:  [('ambience', 'negative'), ('food', 'positive')]
+
+review_259897040 The food is great.. extremely oily but I think that's the point. Its a pure non-
+  AI missed: [('food', 'negative')]
+  AI extra:  []
+
+review_192258516 Even though there are lot of similar hotels nearby , Karim draws the biggest cro
+  AI missed: [('ambience', 'positive')]
+  AI extra:  [('other', 'positive')]
+
+review_563674648 This place is a real institution in Delhi, and I really looked forward to our me
+  AI missed: []
+  AI extra:  [('ambience', 'positive'), ('location', 'positive')]
+
+review_432195598 "Must eat once" place. Even if it's just for an experience. Food is rather spicy
+  AI missed: [('food', 'positive'), ('hygiene', 'negative')]
+  AI extra:  [('ambience', 'positive'), ('other', 'positive')]
+
+review_332873577 I read much about Karim’s before we went to dinner there one night. Very positiv
+  AI missed: []
+  AI extra:  [('ambience', 'positive'), ('food', 'positive'), ('service', 'positive')]
+
+review_304549650 I visit Karim's every time I visit Delhi but this is my first review. The journe
+  AI missed: []
+  AI extra:  [('location', 'positive'), ('service', 'positive')]
+
+review_264446298 I was karim customer when I was just 15 years old.. but unfortunately the taste 
+  AI missed: []
+  AI extra:  [('location', 'positive')]
+
+review_243158857 This place is dirty even at indian standards. The chicken curry was very oily. I
+  AI missed: []
+  AI extra:  [('other', 'negative')]
+
+review_201077619 we were told to visit this restaurant as it is famous for its kebab.  I am not s
+  AI missed: []
+  AI extra:  [('service', 'negative')]
+
+review_260261328 Inspired by the reviews and recommendations from friends, I decided to have lunc
+  AI missed: [('location', 'negative')]
+  AI extra:  [('other', 'negative')]
+
+Correct: 40  Extra: 16  Missed: 5
+Precision: 71%
+Recall:    89%

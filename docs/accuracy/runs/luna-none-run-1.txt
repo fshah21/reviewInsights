@@ -1,0 +1,48 @@
+
+review_392752568 This place has lost his charm. They used to serve really good food but the quali
+  AI missed: []
+  AI extra:  [('ambience', 'negative')]
+
+review_192258516 Even though there are lot of similar hotels nearby , Karim draws the biggest cro
+  AI missed: [('ambience', 'positive')]
+  AI extra:  [('other', 'positive')]
+
+review_563674648 This place is a real institution in Delhi, and I really looked forward to our me
+  AI missed: []
+  AI extra:  [('food', 'positive'), ('other', 'positive')]
+
+review_432195598 "Must eat once" place. Even if it's just for an experience. Food is rather spicy
+  AI missed: [('hygiene', 'negative')]
+  AI extra:  []
+
+review_332873577 I read much about Karim’s before we went to dinner there one night. Very positiv
+  AI missed: []
+  AI extra:  [('ambience', 'positive'), ('service', 'positive')]
+
+review_304549650 I visit Karim's every time I visit Delhi but this is my first review. The journe
+  AI missed: []
+  AI extra:  [('location', 'negative'), ('service', 'positive')]
+
+review_215777473 First of all this is not the place to visit if you're looking for a chilled out 
+  AI missed: []
+  AI extra:  [('other', 'negative')]
+
+review_264446298 I was karim customer when I was just 15 years old.. but unfortunately the taste 
+  AI missed: []
+  AI extra:  [('food', 'positive')]
+
+review_243158857 This place is dirty even at indian standards. The chicken curry was very oily. I
+  AI missed: []
+  AI extra:  [('other', 'negative')]
+
+review_201077619 we were told to visit this restaurant as it is famous for its kebab.  I am not s
+  AI missed: []
+  AI extra:  [('price', 'negative'), ('service', 'negative')]
+
+review_260261328 Inspired by the reviews and recommendations from friends, I decided to have lunc
+  AI missed: [('location', 'negative')]
+  AI extra:  []
+
+Correct: 42  Extra: 13  Missed: 3
+Precision: 76%
+Recall:    93%

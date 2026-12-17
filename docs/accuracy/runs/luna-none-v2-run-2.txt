@@ -1,0 +1,20 @@
+
+review_192258516 Even though there are lot of similar hotels nearby , Karim draws the biggest cro
+  AI missed: [('ambience', 'positive')]
+  AI extra:  []
+
+review_432195598 "Must eat once" place. Even if it's just for an experience. Food is rather spicy
+  AI missed: [('food', 'positive'), ('hygiene', 'negative')]
+  AI extra:  []
+
+review_304549650 I visit Karim's every time I visit Delhi but this is my first review. The journe
+  AI missed: []
+  AI extra:  [('location', 'negative'), ('service', 'positive')]
+
+review_243158857 This place is dirty even at indian standards. The chicken curry was very oily. I
+  AI missed: []
+  AI extra:  [('other', 'negative')]
+
+Correct: 42  Extra: 3  Missed: 3
+Precision: 93%
+Recall:    93%
