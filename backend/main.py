@@ -105,4 +105,24 @@ def tag_upload(upload_id):
         upload["status"] = "error"
         upload["error"] = e
  
+@app.get("/api/uploads/{upload_id}/summary")
+def get_summary(upload_id: str):
+    upload = uploads.get(upload_id)
+    if upload is None:
+        raise HTTPException(400, "Upload not found")
+
+    reviews = upload["reviews"]
+    count = {}
+    for review in reviews:
+        found = {(tag["theme"], tag["sentiment"]) for tag in review["tags"]}
+
+        for theme, sentiment in found:
+            if sentiment == "neutral":
+                continue
+            if theme not in count:
+                count[theme] = {"theme" : theme, "negative": 0, "positive": 0}
+            count[theme][sentiment] += 1
+        
+    themes = sorted(count.values(), key=lambda t: t["negative"], reverse=True)
+    return { "themes": themes} 
 
