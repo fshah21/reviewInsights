@@ -48,7 +48,7 @@ PROMPT = PROMPT_V2
 
 def tag_review(review_text: str) -> ReviewTags:
     resp = client.chat.completions.parse(
-        model="gpt-4o-mini",
+        model="gpt-6-luna",
         messages=[
             {
                 "role": "system",
@@ -59,8 +59,9 @@ def tag_review(review_text: str) -> ReviewTags:
                 "content": review_text 
             }
         ],
+        response_format=ReviewTags,
         temperature=0,
-        response_format=ReviewTags
+        reasoning_effort="none"
     )
     message = resp.choices[0].message
     if message.parsed is None:
